@@ -1,0 +1,89 @@
+[
+  {
+    "id": "secret-led-controller",
+    "title": "Aurora LED Controller",
+    "board": "ESP32",
+    "category": "Lighting",
+    "version": "1.0.0",
+    "description": "A responsive Wi-Fi LED controller with smooth scene transitions and built-in OTACore listener.",
+    "filename": "aurora-led-controller-esp32.bin",
+    "path": "/firmware/aurora-led-controller-esp32.bin",
+    "pinout": [
+      [
+        "LED data",
+        "GPIO 4"
+      ],
+      [
+        "Status LED",
+        "GPIO 2"
+      ],
+      [
+        "LED power",
+        "5V / VIN"
+      ],
+      [
+        "LED ground",
+        "GND"
+      ]
+    ],
+    "createdAt": "2026-11-13T10:00:00.000Z"
+  },
+  {
+    "id": "room-sentinel",
+    "title": "Room Sentinel",
+    "board": "ESP32",
+    "category": "Sensors",
+    "version": "1.2.0",
+    "description": "A compact environmental monitor for temperature, humidity, and motion events with continuous OTA support.",
+    "filename": "room-sentinel-esp32.bin",
+    "path": "/firmware/room-sentinel-esp32.bin",
+    "pinout": [
+      [
+        "DHT data",
+        "GPIO 4"
+      ],
+      [
+        "PIR signal",
+        "GPIO 27"
+      ],
+      [
+        "Sensor power",
+        "3V3"
+      ],
+      [
+        "Sensor ground",
+        "GND"
+      ]
+    ],
+    "createdAt": "2026-11-13T10:05:00.000Z"
+  },
+  {
+    "id": "plant-guardian",
+    "title": "Plant Guardian",
+    "board": "ESP8266",
+    "category": "Automation",
+    "version": "1.0.2",
+    "description": "Monitors soil moisture and drives a small pump relay for automatic watering with OTACore.",
+    "filename": "plant-guardian-esp8266.bin",
+    "path": "/firmware/plant-guardian-esp8266.bin",
+    "pinout": [
+      [
+        "Soil sensor",
+        "A0"
+      ],
+      [
+        "Pump relay",
+        "D1 / GPIO 5"
+      ],
+      [
+        "Sensor power",
+        "3V3"
+      ],
+      [
+        "Common ground",
+        "GND"
+      ]
+    ],
+    "createdAt": "2026-11-13T10:10:00.000Z"
+  }
+]

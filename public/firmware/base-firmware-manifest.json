@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "packages": [
+    {
+      "name": "ESP32 Base OTA Firmware",
+      "version": "2.0.0",
+      "board": "esp32",
+      "description": "Base OTA firmware for ESP32 - flash once via USB, then update wirelessly",
+      "files": [
+        {
+          "path": "Base_Firmware_ESP32_OTA.bin",
+          "offset": 0,
+          "type": "app"
+        }
+      ]
+    },
+    {
+      "name": "ESP32 Base OTA Firmware (Full Flash)",
+      "version": "2.0.0",
+      "board": "esp32",
+      "description": "Base OTA firmware for ESP32 - full 4MB flash image for USB flashing",
+      "files": [
+        {
+          "path": "Base_Firmware_ESP32.bin",
+          "offset": 0,
+          "type": "full-flash"
+        }
+      ]
+    },
+    {
+      "name": "ESP8266 Base OTA Firmware",
+      "version": "2.0.0",
+      "board": "esp8266",
+      "description": "Base OTA firmware for ESP8266 - flash once via USB, then update wirelessly",
+      "files": [
+        {
+          "path": "Base_Firmware_ESP8266.bin",
+          "offset": 0,
+          "type": "app"
+        }
+      ]
+    }
+  ]
+}
