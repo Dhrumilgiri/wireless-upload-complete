@@ -6,7 +6,7 @@ import { otaService, SKETCH_TEMPLATES } from '../api/otaService';
 const emptyRow = () => ['', ''];
 
 export default function AdminDashboard() {
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState('');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Automation');
   const [description, setDescription] = useState('');
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block">
               <span className="form-label">Admin Password</span>
-              <input className="input-glass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="admin123 or ADMIN_PASSWORD" />
+              <input className="input-glass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="Set ADMIN_PASSWORD in the server environment" />
             </label>
             <label className="block">
               <span className="form-label">Category</span>

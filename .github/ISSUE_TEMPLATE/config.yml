@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/Dhrumilgiri/wireless-upload-complete/blob/main/CONTRIBUTING.md
+    about: Read the local setup, testing, and pull request guidance.
+  - name: Existing issues
+    url: https://github.com/Dhrumilgiri/wireless-upload-complete/issues
+    about: Search open and closed issues before filing a new request.

@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible problem with the dashboard, API, or firmware.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Before submitting, check existing issues and remove credentials or private network details.
+  - type: input
+    id: board
+    attributes:
+      label: Board model
+      description: Include the exact ESP32 or ESP8266 board model, if applicable.
+      placeholder: DOIT ESP32 DEVKIT V1
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: Include the installed project and firmware version, if applicable.
+      placeholder: Base OTA Firmware 2.0.0
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: "node --version"
+    validations:
+      required: true
+  - type: input
+    id: broker
+    attributes:
+      label: MQTT broker version (if applicable)
+      description: The current repository does not use MQTT; write "not applicable" unless your setup adds a broker.
+      placeholder: Not applicable
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include the exact steps and expected versus actual result.
+      placeholder: |
+        1. Start the build server with ...
+        2. Connect to ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Redact passwords, tokens, public IPs, and other private details.
+    validations:
+      required: false

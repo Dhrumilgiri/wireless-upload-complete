@@ -1,110 +1,93 @@
 # WirelessUpload
 
-WirelessUpload is a Vite web app that sends compiled ESP32 firmware to the
-`Base_Firmware.ino` OTA server over Wi-Fi.
+![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Latest release](https://img.shields.io/github/v/release/Dhrumilgiri/wireless-upload-complete?label=release)
+![ESP32](https://img.shields.io/badge/board-ESP32-E7352C?logo=espressif)
+![Node.js](https://img.shields.io/badge/API-Node.js-339933?logo=nodedotjs)
+![React](https://img.shields.io/badge/dashboard-React-61DAFB?logo=react)
 
-## One-time board setup
+**Flash OTA-capable ESP32 firmware over your local Wi-Fi after a one-time USB setup.**
 
-1. Open `firmware/Base_Firmware.ino` in Arduino IDE.
-2. Select an ESP32 board and a partition scheme with two OTA-capable app
-   partitions. Do not use **Huge APP (3MB No OTA/1MB SPIFFS)**. **Minimal
-   SPIFFS (1.9MB APP with OTA)** is one suitable option.
-3. Upload the sketch once over USB.
-4. Open Serial Monitor at 115200 baud and note the board IP. If the configured
-   Wi-Fi cannot be joined, connect to `WirelessUpload-ESP32` and use
-   `192.168.4.1`.
+## Why
 
-## Uploading firmware
+Reaching deployed ESP32 devices with a USB cable makes every firmware change a
+physical visit. WirelessUpload installs an OTA service once, then sends
+validated application `.bin` updates from a browser over the local network.
 
-The ESP32 OTA endpoint accepts a compiled application binary. The project also
-supports automatic builds: the local build server combines the maintained OTA
-base with the sketch before compiling, so every uploaded firmware retains the
-OTA service.
+## Architecture
 
-### Automatic build mode
-
-On Windows, install Arduino CLI and the ESP32 board package with:
-
-```bash
-npm run setup-arduino
+```mermaid
+flowchart LR
+  UI["React Dashboard<br/>browser"] -->|"HTTP: build, projects"| API["Node.js API<br/>port 8787"]
+  API -->|"Arduino CLI"| CLI["ESP32 firmware compiler"]
+  UI -->|"HTTP: /info, /update<br/>local Wi-Fi"| DEVICE["ESP32 + OTACore<br/>port 80"]
+  MQTT["MQTT broker<br/>not implemented / not used"]
 ```
 
-The setup script installs the `arduino-cli` executable with `winget` if it is
-missing. It stores the CLI configuration and ESP32 board package under the
-project's `.arduino-cli\` directory. The executable itself is installed by
-Windows and should not be copied into the project or committed to source
-control.
+- `src/`: React/Vite dashboard, device status, binary validation and OTA upload.
+- `build-server/`: Node.js API, project catalog and firmware build queue.
+- `firmware/`: OTACore, base sketch and sample projects.
+- `scripts/`: Arduino CLI setup and firmware build scripts.
+- `public/firmware/`: OTA installer manifest and downloadable firmware assets.
 
-If `winget` is unavailable, install Arduino CLI from the official page:
-https://arduino.github.io/arduino-cli/latest/installation/
+The browser talks directly to OTACore for status and flashing. There is no MQTT
+broker or Docker Compose stack in this repository; OTA uses HTTP on the local
+network.
 
-After setup, keep the build server running in one terminal:
+## Demo
 
-```bash
-npm run build-server
-```
+> **Media placeholders:** add the recorded demo at `docs/media/ota-flash-demo.gif`
+> and dashboard screenshots at `docs/media/dashboard-overview.png`.
 
-If the browser still shows `spawn arduino-cli ENOENT`, stop the existing build
-server, run `npm run setup-arduino` again, and start `npm run build-server` in a
-new terminal. The setup saves the exact Windows executable path in
-`.arduino-cli\arduino-cli-path.txt`.
+## Supported ESP32 board
 
-In another terminal, run the web app:
+| Board target | Framework | Status |
+| --- | --- | --- |
+| DOIT ESP32 DEVKIT V1 (`esp32:esp32:esp32doit-devkit-v1`) | Arduino (Arduino CLI / Arduino IDE) | Experimental |
 
-```bash
-npm run dev
-```
+The repository configures this Arduino build target, but does not include
+hardware-test records. No PlatformIO or ESP-IDF project is present. ESP8266
+targets also exist in the source/build scripts but are intentionally outside
+this ESP32-only table.
 
-Then use **Code Editor** and click **Build & Flash OTA**.
+## Quickstart (3 steps)
 
-### Creator project publishing
+1. **Configure and install.** In PowerShell, from the repository root:
 
-The build server also provides the creator project API:
+   ```powershell
+   npm install
+   npm run setup-arduino
+   $env:ADMIN_PASSWORD = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+   ```
 
-- `GET /api/projects` lists published project metadata.
-- `POST /api/projects` accepts a protected multipart upload.
-- `GET /firmware/*.bin` serves published binaries with CORS enabled.
+   Keep this PowerShell window for the API in step 2; the setup script installs
+   Arduino CLI, the ESP32 core and WiFiManager.
 
-Set the admin password before starting the server:
+2. **Start the API and dashboard.** In the same window, start the API; in a
+   second terminal, start Vite:
 
-```powershell
-$env:ADMIN_PASSWORD = "use-a-long-random-password"
-$env:BUILD_SERVER_HOST = "0.0.0.0" # Use this only when the API must be reachable remotely.
-npm run build-server
-```
+   ```powershell
+   npm run build-server
+   ```
 
-Open the frontend and choose **Creator admin**. The dashboard sends the
-password in an `X-Admin-Password` header; it is never stored in project
-metadata. Published metadata is stored in `build-server/projects.json` and
-uploaded binaries are stored in `firmware/`.
+   ```powershell
+   npm run dev
+   ```
 
-If the frontend and API are not on the same origin, set
-`VITE_API_BASE_URL` to the API's public origin before building the frontend.
+3. **Flash once by USB, then OTA.** In the dashboard's **First-time Setup** tab,
+   use **Install via USB** in Chrome or Edge on localhost to install the
+   included ESP32 image (this erases the board). Configure Wi-Fi through the
+   `ESP-OTA-Setup` portal. Connect to the board's IP or `esp-ota.local`, then
+   use **Build & Flash OTA to Board** or select an OTACore-enabled `.bin` and
+   choose **Flash Binary OTA**. If using Arduino IDE instead, install its ESP32
+   board package and WiFiManager library, then select an OTA-capable partition
+   scheme (not “Huge APP / No OTA”) for `firmware/Base_Firmware.ino`.
 
-The first build can take longer while Arduino prepares the ESP32 core. Later
-builds reuse the project-local build cache in `build-server\.workspace\cache`.
-The uploader shows the current compile and OTA upload stages with progress.
+The build server binds to `127.0.0.1:8787` by default. Do not expose the
+unauthenticated build endpoint or the board's HTTP OTA service to the public
+internet.
 
-### Manual binary mode
+## Roadmap & contributing
 
-Alternatively, you can upload a prebuilt binary in **Binary (.bin)** mode. That
-binary must already include the OTA base; a normal Arduino export containing
-only the user sketch will replace the OTA service and require USB recovery.
-
-1. Start the web app with `npm run dev`.
-2. Enter the board IP in the uploader.
-3. Click the refresh button and confirm the board is online.
-4. Open **Binary (.bin)** mode, select the wrapped `.bin`, and click
-   **Flash Binary OTA**.
-
-The firmware validates and finalizes the image before rebooting. Do not remove
-power while the upload is in progress.
-
-## Development
-
-```bash
-npm install
-npm run dev
-npm run build
-npm run lint
-```
+See the [roadmap/issues](https://github.com/Dhrumilgiri/wireless-upload-complete/issues),
+[CONTRIBUTING.md](CONTRIBUTING.md), and [LICENSE](LICENSE).

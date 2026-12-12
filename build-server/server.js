@@ -21,7 +21,7 @@ const port = Number(process.env.BUILD_SERVER_PORT || 8787);
 const host = process.env.BUILD_SERVER_HOST || '127.0.0.1';
 const fqbnEsp32 = process.env.ARDUINO_FQBN_ESP32 || 'esp32:esp32:esp32doit-devkit-v1';
 const fqbnEsp8266 = process.env.ARDUINO_FQBN_ESP8266 || 'esp8266:esp8266:generic';
-const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+const adminPassword = process.env.ADMIN_PASSWORD || '';
 const maxFirmwareBytes = 50 * 1024 * 1024;
 
 // Sequential build queue - replaces the old boolean buildInProgress
@@ -130,6 +130,18 @@ function adminPasswordMatches(request) {
   const configuredHash = createHash('sha256').update(adminPassword).digest();
   const suppliedHash = createHash('sha256').update(supplied).digest();
   return configuredHash.equals(suppliedHash);
+}
+
+function requireAdminPassword(request, response) {
+  if (!adminPassword) {
+    sendJson(response, 503, { error: 'Admin actions are disabled. Set ADMIN_PASSWORD before starting the build server.' });
+    return false;
+  }
+  if (!adminPasswordMatches(request)) {
+    sendJson(response, 401, { error: 'Invalid admin password' });
+    return false;
+  }
+  return true;
 }
 
 function slugify(value) {
@@ -528,10 +540,7 @@ const server = createServer(async (request, response) => {
     }
 
     if (request.method === 'POST' && pathname === '/api/projects') {
-      if (!adminPasswordMatches(request)) {
-        sendJson(response, 401, { error: 'Invalid admin password (default is admin123 if ADMIN_PASSWORD env is not set)' });
-        return;
-      }
+      if (!requireAdminPassword(request, response)) return;
       // readMultipart handles both .bin upload and sourceCode field (auto-compile mode)
       try {
         const { fields, uploadPath } = await readMultipart(request);
@@ -581,10 +590,7 @@ const server = createServer(async (request, response) => {
     }
 
     if (request.method === 'DELETE' && pathname.startsWith('/api/projects/')) {
-      if (!adminPasswordMatches(request)) {
-        sendJson(response, 401, { error: 'Invalid admin password' });
-        return;
-      }
+      if (!requireAdminPassword(request, response)) return;
       const projectId = pathname.slice('/api/projects/'.length);
       if (!projectId) {
         sendJson(response, 400, { error: 'Project ID required' });
@@ -626,5 +632,5 @@ server.listen(port, host, () => {
   console.log(`WirelessUpload build server listening on http://${host}:${port}`);
   console.log(`Arduino FQBN ESP32: ${fqbnEsp32}`);
   console.log(`Arduino FQBN ESP8266: ${fqbnEsp8266}`);
-  console.log(`Admin password active (use ADMIN_PASSWORD env to override default 'admin123')`);
+  console.log(adminPassword ? 'Admin actions enabled.' : 'Admin actions disabled; set ADMIN_PASSWORD to enable publishing and deletion.');
 });
