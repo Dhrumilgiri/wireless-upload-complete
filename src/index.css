@@ -653,3 +653,151 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
   background: rgba(255, 255, 255, 0.75);
 }
+/* ═══════════════ Dark Theme ═══════════════
+   Turned on by the `dark` class on <html> (src/theme.js). Tailwind v4 colours are
+   CSS variables, so remapping the palette below re-themes the utility classes in
+   the views without touching them: slate is inverted, and the pale tints used for
+   panels and badges become deep tints with light text. Custom classes follow. */
+.dark {
+  color-scheme: dark;
+
+  --color-slate-50: #111a2e;
+  --color-slate-100: #18233a;
+  --color-slate-200: #263349;
+  --color-slate-300: #475569;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #a3b1c6;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #e2e8f0;
+  --color-slate-800: #f1f5f9;
+  --color-slate-900: #f8fafc;
+
+  --color-sky-50: #0c2a3f;
+  --color-sky-100: #0e3a56;
+  --color-sky-200: #0c4a6e;
+  --color-sky-600: #7dd3fc;
+  --color-sky-700: #bae6fd;
+
+  --color-emerald-50: #062c22;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-600: #34d399;
+  --color-emerald-800: #a7f3d0;
+
+  --color-amber-50: #2e1f05;
+  --color-amber-100: #3b2706;
+  --color-amber-200: #78350f;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+
+  --color-red-50: #2d0f12;
+  --color-red-200: #7f1d1d;
+  --color-red-300: #991b1b;
+  --color-red-600: #f87171;
+  --color-red-800: #fecaca;
+
+  --color-violet-50: #1e1538;
+  --color-violet-100: #2e1f5e;
+  --color-violet-200: #4c1d95;
+  --color-violet-300: #5b21b6;
+  --color-violet-600: #a78bfa;
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+  --color-violet-900: #ede9fe;
+
+  --color-cyan-200: #155e75;
+}
+
+.dark body {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(14, 165, 233, 0.18), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(16, 185, 129, 0.1), transparent),
+    linear-gradient(135deg, #0b1120 0%, #0f172a 45%, #160f2b 75%, #071a17 100%);
+  background-attachment: fixed;
+  color: #cbd5e1;
+}
+
+.dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6,
+.dark .heading-1, .dark .heading-2 { color: #f1f5f9; }
+.dark .heading-3 { color: #e2e8f0; }
+.dark .section-label { color: #38bdf8; }
+.dark .body-text, .dark .mono-md, .dark .form-label { color: #a3b1c6; }
+
+/* White is not remapped (the icon tile keeps white text on its gradient), so the
+   translucent white surfaces used in the views are set here. */
+.dark .bg-white { background-color: #1e293b; }
+.dark .bg-white\/30 { background-color: rgba(30, 41, 59, 0.3); }
+.dark .bg-white\/40 { background-color: rgba(30, 41, 59, 0.4); }
+.dark .bg-white\/50 { background-color: rgba(30, 41, 59, 0.5); }
+.dark .bg-white\/70 { background-color: rgba(30, 41, 59, 0.7); }
+
+/* Glass panels and cards */
+.dark .glass,
+.dark .glass-light,
+.dark .glass-card,
+.dark .glass-card-strong,
+.dark .card-elevated,
+.dark .card-interactive,
+.dark .sidebar-card,
+.dark .modal-content {
+  background: rgba(15, 23, 42, 0.62);
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.dark .glass-light { background: rgba(15, 23, 42, 0.4); }
+.dark .glass-card-strong,
+.dark .card-elevated,
+.dark .sidebar-card,
+.dark .modal-content { background: rgba(15, 23, 42, 0.8); }
+.dark .glass-card:hover,
+.dark .card-interactive:hover { border-color: rgba(56, 189, 248, 0.35); }
+.dark .modal-overlay { background: rgba(2, 6, 23, 0.6); }
+.dark .divider { border-top-color: rgba(148, 163, 184, 0.15); }
+
+/* Buttons */
+.dark .btn-secondary {
+  background: rgba(30, 41, 59, 0.7);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+.dark .btn-secondary:hover:not(:disabled) { background: rgba(51, 65, 85, 0.8); }
+.dark .btn-ghost,
+.dark .btn-icon { color: #a3b1c6; }
+.dark .btn-ghost:hover,
+.dark .btn-icon:hover {
+  background: rgba(51, 65, 85, 0.6);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+/* Form controls and upload areas */
+.dark .input-glass,
+.dark .select-glass,
+.dark .textarea-glass {
+  background-color: rgba(15, 23, 42, 0.6);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #f1f5f9;
+}
+.dark .input-glass:focus,
+.dark .select-glass:focus,
+.dark .textarea-glass:focus { background-color: rgba(15, 23, 42, 0.85); }
+.dark .input-glass::placeholder { color: #64748b; }
+.dark .select-glass option { background: #0f172a; color: #f1f5f9; }
+.dark .drop-zone {
+  background: rgba(15, 23, 42, 0.35);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+.dark .drop-zone:hover,
+.dark .drop-zone.active { background: rgba(14, 165, 233, 0.08); }
+.dark .progress-track { background: rgba(51, 65, 85, 0.7); }
+.dark .code-editor { background: #020617; border: 1px solid rgba(148, 163, 184, 0.15); }
+
+/* Status badges (Online, Flashing, Failed …): stronger fills and light text keep
+   them readable on dark panels. */
+.dark .badge-primary { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+.dark .badge-secondary { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+.dark .badge-success { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+.dark .badge-error { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+.dark .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
+.dark .status-dot.offline { background: #64748b; }
